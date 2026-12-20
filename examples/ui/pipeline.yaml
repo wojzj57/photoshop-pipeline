@@ -1,0 +1,50 @@
+id: ui-assets
+version: 1
+name: 活动页切图
+script: ./rules.mjs
+
+rules:
+  canvas: { width: 1920, height: 1080 }
+  layers:
+    - { path: 导出/按钮/Btn_R, type: group, visible: true }
+    - { name: Logo, type: smartObject, required: false }
+
+presets:
+  icon:
+    - trim: true
+    - resize: { width: 64, height: 64, fit: contain }
+
+outputs:
+  - id: right-button
+    path: 导出/按钮/Btn_R
+    type: group
+    with: { name: 标记_Btn_R, visible: false }
+    variants:
+      - file: "{theme}/{name}.png"
+      - file: "{theme}/{name}_large.webp"
+        quality: 90
+        edit:
+          - resize:
+              width: 1024
+              height: 1024
+              fit: contain
+              position: { x: left, y: center }
+
+  - id: icons
+    path: 导出/图标
+    type: group
+    each:
+      mode: children
+      type: [image, smartObject]
+      match: Icon_*
+      visibleOnly: true
+    with: { vectorRect: { name: "标记_{name}" } }
+    edit:
+      - preset: icon
+    file: "icons/{name}.png"
+
+  - id: title
+    inside: { path: 导出/卡片 }
+    path: 标题/标题Icon
+    with: document
+    file: "title/{name}.png"

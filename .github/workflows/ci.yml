@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # pnpm must be on PATH before setup-node tries to cache the pnpm store.
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      # png-chunks.test.mjs invokes Pillow's LittleCMS-backed ImageCms via "py -3".
+      - name: Install Pillow for py -3
+        run: |
+          py -3 -m pip install Pillow
+          py -3 -c "from PIL import ImageCms; print('littlecms', ImageCms.core.littlecms_version)"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install chromium
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Full check
+        env:
+          PIPELINE_ICC_LITTLECMS: '1'
+        run: pnpm check
