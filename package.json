@@ -1,0 +1,28 @@
+{
+  "name": "photoshop-pipeline",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -b && node scripts/build.mjs",
+    "typecheck": "tsc -b --pretty false",
+    "test": "pnpm build && node --test \"packages/*/test/*.test.mjs\"",
+    "test:browser": "pnpm build && node scripts/test-browser.mjs",
+    "demo": "pnpm build && node examples/run.mjs",
+    "check": "pnpm test && node scripts/test-browser.mjs && node scripts/test-color-browser.mjs && node examples/run.mjs"
+  },
+  "devDependencies": {
+    "@photoshop-pipeline/ag-psd": "workspace:*",
+    "@photoshop-pipeline/image": "workspace:*",
+    "@photoshop-pipeline/core": "workspace:*",
+    "@photoshop-pipeline/runtime": "workspace:*",
+    "@types/node": "^24.0.0",
+    "ag-psd": "34.2.6",
+    "esbuild": "0.25.12",
+    "playwright": "1.64.1",
+    "typescript": "^6.0.3"
+  }
+}
